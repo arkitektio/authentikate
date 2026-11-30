@@ -1,6 +1,21 @@
 # CHANGELOG
 
 
+## v7.0.1 (2026-11-30)
+
+### Bug Fixes
+
+- An empty aud claim stays an empty list
+  ([`3e6e2dd`](https://github.com/arkitektio/authentikate/commit/3e6e2dd490e307d5a345ad0b2da9ebf855c1e062))
+
+coerce_aud_to_list turned [] into None, which aud: list[str] then refused, so a provenance token
+  rekuest minted for an action naming no service in its ports (aud: []) was reported as malformed.
+  Only a missing aud is None now; an empty one is left to the audience check (accepted under "*",
+  refused otherwise).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+
 ## v7.0.0 (2026-11-23)
 
 ### Features
