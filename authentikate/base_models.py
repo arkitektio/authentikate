@@ -41,8 +41,11 @@ to prevent.
 
 
 def coerce_aud_to_list(v: str | list[str] | None) -> list[str] | None:
-    """Coerce an ``aud`` claim into a list (or None when absent)."""
-    if not v:
+    """Coerce an ``aud`` claim into a list (or None when absent).
+
+    An empty list stays empty: a token scoped to no service is decided by the audience check.
+    """
+    if v is None:
         return None
     if isinstance(v, str):
         return [v]

@@ -194,6 +194,18 @@ def test_audience_mismatch(ed_key: OKPKey, settings: AuthentikateSettings) -> No
         decode_provenance_token(token, settings)
 
 
+def test_empty_audience(ed_key: OKPKey, settings: AuthentikateSettings) -> None:
+    # Rekuest mints `aud: []` for an action naming no service in its ports: an
+    # audience question, not a malformed token.
+    token = _sign(ed_key, _provenance_claims(aud=[]))
+    with pytest.raises(errors.ProvenanceAudienceError):
+        decode_provenance_token(token, settings)
+    anyone = settings.model_copy(
+        update={"provenance": settings.provenance.model_copy(update={"audience": "*"})}
+    )
+    assert decode_provenance_token(token, anyone).aud == []
+
+
 def test_malformed_payload(ed_key: OKPKey, settings: AuthentikateSettings) -> None:
     # Valid registered claims (passes the exp/claims check) but missing a
     # required provenance claim, so the model build is what fails.
