@@ -1,6 +1,23 @@
 # CHANGELOG
 
 
+## v7.1.0 (2026-12-01)
+
+### Features
+
+- Provenance tokens name the action that ran (aid, ach, anm)
+  ([`dbaeec6`](https://github.com/arkitektio/authentikate/commit/dbaeec64440db46a46c5f3af213b02602e1349da))
+
+Optional claims: an older issuer's tokens still decode, with all three None.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+### Testing
+
+- Narrow the optional provenance settings in test_empty_audience
+  ([`89b9fa2`](https://github.com/arkitektio/authentikate/commit/89b9fa218ab073e98678336a4d65ad7c4dda4c91))
+
+
 ## v7.0.1 (2026-11-30)
 
 ### Bug Fixes
