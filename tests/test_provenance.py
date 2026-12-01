@@ -200,6 +200,7 @@ def test_empty_audience(ed_key: OKPKey, settings: AuthentikateSettings) -> None:
     token = _sign(ed_key, _provenance_claims(aud=[]))
     with pytest.raises(errors.ProvenanceAudienceError):
         decode_provenance_token(token, settings)
+    assert settings.provenance is not None
     anyone = settings.model_copy(
         update={"provenance": settings.provenance.model_copy(update={"audience": "*"})}
     )
