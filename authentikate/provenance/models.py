@@ -77,6 +77,12 @@ class ProvenanceToken(BaseModel):
     """SHA-256 of the canonicalized args."""
     aha: str
     """The canonicalization algorithm/version, so a verifier can recompute ahs."""
+    aid: str | None = None
+    """The id of the action that ran, on the issuing rekuest (None from an older issuer)."""
+    ach: str | None = None
+    """The action's hash: the same function on any rekuest instance (None from an older issuer)."""
+    anm: str | None = None
+    """The action's name when the task was assigned (None from an older issuer)."""
 
     raw: str
     """The raw original token string."""

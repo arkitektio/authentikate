@@ -127,6 +127,21 @@ def test_sub_assignment_is_not_root(
     assert decoded.rtk == "root"
 
 
+def test_the_action_that_ran_is_read_when_present(
+    ed_key: OKPKey, settings: AuthentikateSettings
+) -> None:
+    token = _sign(ed_key, _provenance_claims(aid="12", ach="sha-abc", anm="segment"))
+    decoded = decode_provenance_token(token, settings)
+    assert (decoded.aid, decoded.ach, decoded.anm) == ("12", "sha-abc", "segment")
+
+
+def test_an_older_issuer_names_no_action(
+    ed_key: OKPKey, settings: AuthentikateSettings
+) -> None:
+    decoded = decode_provenance_token(_sign(ed_key, _provenance_claims()), settings)
+    assert (decoded.aid, decoded.ach, decoded.anm) == (None, None, None)
+
+
 # --- algorithm pinning (the key security property) ---------------------------
 
 
