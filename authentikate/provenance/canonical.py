@@ -1,7 +1,7 @@
 """The versioned args-hash contract for provenance tokens.
 
-A provenance token binds the cleartext args it was minted for via a hash (`ahs`)
-rather than carrying them inline. The hash is computed over a *canonical* byte
+A provenance token binds the cleartext args it was minted for via a hash (`ahs`),
+and carries the args themselves (`arg`) only while they are small. The hash is computed over a *canonical* byte
 encoding so that any verifier reproduces the exact bytes before hashing. The
 encoding is a versioned contract: the issuer names the version in the `aha`
 claim and any change is breaking and bumps ``CANONICALIZATION_VERSION``.

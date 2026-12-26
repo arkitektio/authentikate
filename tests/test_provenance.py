@@ -142,6 +142,33 @@ def test_an_older_issuer_names_no_action(
     assert (decoded.aid, decoded.ach, decoded.anm) == (None, None, None)
 
 
+def test_the_args_are_read_when_they_match_the_hash(
+    ed_key: OKPKey, settings: AuthentikateSettings
+) -> None:
+    args = {"image": "12", "flow_threshold": 0.4, "name": "Zellkörper", "mask": None}
+    token = _sign(ed_key, _provenance_claims(arg=args, ahs=args_hash(args)))
+    assert decode_provenance_token(token, settings).args == args
+
+
+@pytest.mark.parametrize(
+    "claims",
+    [
+        {},
+        {"arg": {"x": 1}, "ahs": args_hash({"x": 2})},
+        {"arg": {"x": 1}, "ahs": args_hash({"x": 1}), "aha": "sha256-canonical-v9"},
+    ],
+    ids=["not carried", "another hash", "unknown canonicalization"],
+)
+def test_args_that_cannot_be_confirmed_are_not_given_out(
+    ed_key: OKPKey, settings: AuthentikateSettings, claims: dict[str, object]
+) -> None:
+    decoded = decode_provenance_token(
+        _sign(ed_key, _provenance_claims(**claims)), settings
+    )
+    assert decoded.args is None
+    assert decoded.tsk == "9b1a"
+
+
 # --- algorithm pinning (the key security property) ---------------------------
 
 

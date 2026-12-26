@@ -7,11 +7,16 @@ verification entrypoint.
 """
 
 import datetime
+import logging
+from typing import Any
 
 from pydantic import BaseModel, ConfigDict, field_validator
 
 from authentikate.base_models import coerce_aud_to_list, coerce_unix_to_datetime
+from authentikate.errors import UnsupportedCanonicalizationError
 from authentikate.provenance import canonical
+
+logger = logging.getLogger(__name__)
 
 
 class Actor(BaseModel):
@@ -77,6 +82,9 @@ class ProvenanceToken(BaseModel):
     """SHA-256 of the canonicalized args."""
     aha: str
     """The canonicalization algorithm/version, so a verifier can recompute ahs."""
+    arg: dict[str, Any] | None = None
+    """The args themselves, as signed. None from an older issuer, or when they were too large
+    to carry. Read them through :attr:`args`, which checks them against ``ahs``."""
     aid: str | None = None
     """The id of the action that ran, on the issuing rekuest (None from an older issuer)."""
     ach: str | None = None
@@ -109,6 +117,29 @@ class ProvenanceToken(BaseModel):
     def is_root(self) -> bool:
         """Whether this token is the root of its causal tree."""
         return self.ptk is None
+
+    @property
+    def args(self) -> dict[str, Any] | None:
+        """The args the task ran with, or None when the token does not say.
+
+        Only args that hash to ``ahs`` are given out: the hash is what everybody compares by,
+        so args that disagree with it would be a second, different story. They are dropped with
+        a warning; the rest of the token stays good.
+        """
+        if self.arg is None:
+            return None
+        try:
+            matches = self.verify_args(self.arg)
+        except UnsupportedCanonicalizationError as exc:
+            logger.warning("Ignoring the args of task %s: %s", self.tsk, exc)
+            return None
+        if not matches:
+            logger.warning(
+                "Ignoring the args of task %s: they do not match the token's args hash",
+                self.tsk,
+            )
+            return None
+        return self.arg
 
     def has_audience(self, service: str) -> bool:
         """Whether ``service`` is one of the token's target audiences."""
