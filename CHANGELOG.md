@@ -1,6 +1,19 @@
 # CHANGELOG
 
 
+## v7.2.0 (2026-12-26)
+
+### Features
+
+- A provenance token gives out the args it carries
+  ([`0ba3b19`](https://github.com/arkitektio/authentikate/commit/0ba3b193fb524676a7dcf3386ea8433efe4fa219))
+
+Rekuest signs a task's args into its token (arg) when they are small. ProvenanceToken.args gives
+  them out once they match the token's args hash, and None otherwise.
+
+Co-Authored-By: Claude Code <noreply@anthropic.com>
+
+
 ## v7.1.0 (2026-12-01)
 
 ### Features
